@@ -43,7 +43,7 @@ const generateHandler = createToolHandler({
 const editHandler = createToolHandler({
   inputSchema: z.object({
     prompt: z.string().trim().min(1).max(10000).meta({ title: 'Edit prompt', isToolParam: true } satisfies InputSchemaMetaType),
-    imageUrl: z.string().url().startsWith('https://').meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
+    imageUrl: z.string().url().startsWith('https://').meta({ format: 'uri' }).meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
     model: z.string().trim().min(1).max(256).default('nano-banana-2-lite').meta({ title: 'Model' } satisfies InputSchemaMetaType),
     resolution: z.string().trim().min(1).max(256).default('1K').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
     aspect_ratio: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Aspect Ratio' } satisfies InputSchemaMetaType),
@@ -97,13 +97,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataNanoBanana',
-    version: '0.2.4',
+    version: '0.2.5',
     name: { en: 'Nano Banana by Ace Data Cloud', 'zh-CN': 'Nano Banana 图像 · Ace Data Cloud' },
     description: {
       en: 'Generate and edit Nano Banana (NanoBanana) images through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud 生成和编辑 Nano Banana（NanoBanana）图像并查询同一任务。'
     },
-    versionDescription: { en: 'Use original Nano Banana artwork and plain service links', 'zh-CN': '使用原创 Nano Banana 图标和直接服务链接' },
+    versionDescription: { en: 'Update bundled Zod to 4.6.6', 'zh-CN': '升级包内 Zod 至 4.6.6' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/NanoBananaFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/NanoBananaFastGPT#quick-start',
