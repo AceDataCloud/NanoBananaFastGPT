@@ -8,15 +8,15 @@
 
 ## 从零开始
 
-[FastGPT 官方插件市场](https://cloud.fastgpt.io/config/tool/marketplace) · [本插件官方收录审核](https://github.com/labring/fastgpt-community-plugins/pull/87)。当前候选尚未上架，审核链接不是安装按钮。
+[FastGPT 插件市场](https://cloud.fastgpt.io/config/tool/marketplace) · [社区插件收录审核](https://github.com/labring/fastgpt-community-plugins/pull/87)。审核链接不是安装按钮。
 
 新用户先注册并登录 Ace，然后在 Applications 打开**通用应用**。这里创建的是 Ace API Token，不是 FastGPT 登录凭据。
 
-1. 使用 FastGPT 4.15 或更新版本。当前尚未官方上架；批准后按服务名搜索并核对作者 **Ace Data Cloud**。现有安装包与校验文件在 [GitHub 正式版本](https://github.com/AceDataCloud/NanoBananaFastGPT/releases/latest)。系统管理员可在插件管理上传；**团队管理员或所有者**在系统已开启“团队上传插件”时，也可从 **工具 → 添加插件 → 上传插件** 上传 .pkg，并在解析后确认安装。该开关也控制团队 Marketplace 安装，普通成员不能安装。团队与系统插件密钥独立。
+1. 使用 FastGPT 4.15 或更新版本，在插件市场按服务名搜索并核对作者 **Ace Data Cloud**。请使用 0.2.6 或更新版本，以确保文档中的图像默认值生效。如果市场仍提供旧版，有权限的管理员可使用 [GitHub 正式版本](https://github.com/AceDataCloud/NanoBananaFastGPT/releases/latest)中的安装包与校验文件。系统管理员可在插件管理上传；**团队管理员或所有者**在系统已开启“团队上传插件”时，也可从 **工具 → 添加插件 → 上传插件** 上传 .pkg，并在解析后确认安装。该开关也控制团队 Marketplace 安装，普通成员不能安装。团队与系统插件密钥独立。
 
    依据为 [FastGPT 当前团队安装文档](https://github.com/labring/FastGPT/blob/main/document/content/plugin/team-installation.mdx)，读取日期2026-10-19。具体Cloud工作区能否使用，需核当前版本、套餐/功能开关和现有角色；缺按钮不等于需要另注册账号，应先问现有管理员。团队/本地上传不代表官方市场公开收录。
 
-   [官方维护者新反馈](https://github.com/labring/FastGPT/pull/8017#issuecomment-6257574098)要求第三方提供商先单独申请合作。GitHub包公开不代表该准入已批准。
+   社区插件收录与原生第三方提供商收录是不同入口；[维护者的说明](https://github.com/labring/FastGPT/pull/8017#issuecomment-6257574098)要求后者单独申请合作。GitHub 包公开不代表 FastGPT 为其背书。
 2. 登录 [Ace Data Cloud 应用管理](https://platform.acedata.cloud/console/applications)，打开 **General Application**，确认 Nano Banana 权限、余额和当期价格。点击下图 **1** 复制密钥，或选择 **2 Manage Keys → Create** 新建 FastGPT 专用密钥。若开启 Allowed APIs，同时允许 /nano-banana/images 与 /nano-banana/tasks。在 FastGPT 插件配置的 **Ace Data Cloud API key** 只填令牌本身，不加 Bearer 或引号。
 
 ![Ace Data Cloud 的真实应用密钥界面，密钥已遮挡](assets/get-api-key-en.png)

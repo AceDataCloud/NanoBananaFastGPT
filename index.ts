@@ -27,44 +27,51 @@ const outputSchema = z.object({
   costCredits: z.number().nullable().meta({ title: 'Reported Credits' } satisfies OutputSchemaMetaType)
 });
 
+const generateInput = z.object({
+  prompt: z.string().trim().min(1).max(10000).meta({ title: 'Prompt', isToolParam: true } satisfies InputSchemaMetaType),
+  model: z.string().trim().min(1).max(256).default('nano-banana-2-lite').meta({ title: 'Model' } satisfies InputSchemaMetaType),
+  resolution: z.string().trim().min(1).max(256).default('1K').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
+  aspect_ratio: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Aspect Ratio' } satisfies InputSchemaMetaType),
+  count: z.number().int().min(1).max(4).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
+});
+
 const generateHandler = createToolHandler({
-  inputSchema: z.object({
-    prompt: z.string().trim().min(1).max(10000).meta({ title: 'Prompt', isToolParam: true } satisfies InputSchemaMetaType),
-    model: z.string().trim().min(1).max(256).default('nano-banana-2-lite').meta({ title: 'Model' } satisfies InputSchemaMetaType),
-    resolution: z.string().trim().min(1).max(256).default('1K').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
-    aspect_ratio: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Aspect Ratio' } satisfies InputSchemaMetaType),
-    count: z.number().int().min(1).max(4).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
-  }),
+  inputSchema: generateInput,
   outputSchema,
   secretSchema,
-  handler: async (input, ctx) => submitGeneration(input, ctx.secrets?.apiKey ?? '')
+  // FastGPT can invoke handlers without first applying schema defaults or validation.
+  handler: async (input, ctx) => submitGeneration(generateInput.parse(input), ctx.secrets?.apiKey ?? '')
+});
+
+const editInput = z.object({
+  prompt: z.string().trim().min(1).max(10000).meta({ title: 'Edit prompt', isToolParam: true } satisfies InputSchemaMetaType),
+  imageUrl: z.string().url().startsWith('https://').meta({ format: 'uri' }).meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
+  model: z.string().trim().min(1).max(256).default('nano-banana-2-lite').meta({ title: 'Model' } satisfies InputSchemaMetaType),
+  resolution: z.string().trim().min(1).max(256).default('1K').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
+  aspect_ratio: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Aspect Ratio' } satisfies InputSchemaMetaType),
+  count: z.number().int().min(1).max(4).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
 });
 
 const editHandler = createToolHandler({
-  inputSchema: z.object({
-    prompt: z.string().trim().min(1).max(10000).meta({ title: 'Edit prompt', isToolParam: true } satisfies InputSchemaMetaType),
-    imageUrl: z.string().url().startsWith('https://').meta({ format: 'uri' }).meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
-    model: z.string().trim().min(1).max(256).default('nano-banana-2-lite').meta({ title: 'Model' } satisfies InputSchemaMetaType),
-    resolution: z.string().trim().min(1).max(256).default('1K').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
-    aspect_ratio: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Aspect Ratio' } satisfies InputSchemaMetaType),
-    count: z.number().int().min(1).max(4).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
-  }),
+  inputSchema: editInput,
   outputSchema,
   secretSchema,
-  handler: async (input, ctx) => submitEdit(input, ctx.secrets?.apiKey ?? '')
+  handler: async (input, ctx) => submitEdit(editInput.parse(input), ctx.secrets?.apiKey ?? '')
+});
+
+const retrieveInput = z.object({
+  taskId: z.string().trim().min(1).meta({
+    title: 'Task ID',
+    description: 'Bind to Generate → Task ID. Querying this ID does not generate again.',
+    isToolParam: true
+  } satisfies InputSchemaMetaType)
 });
 
 const retrieveHandler = createToolHandler({
-  inputSchema: z.object({
-    taskId: z.string().trim().min(1).meta({
-      title: 'Task ID',
-      description: 'Bind to Generate → Task ID. Querying this ID does not generate again.',
-      isToolParam: true
-    } satisfies InputSchemaMetaType)
-  }),
+  inputSchema: retrieveInput,
   outputSchema,
   secretSchema,
-  handler: async (input, ctx) => retrieveTask(input.taskId, ctx.secrets?.apiKey ?? '')
+  handler: async (input, ctx) => retrieveTask(retrieveInput.parse(input).taskId, ctx.secrets?.apiKey ?? '')
 });
 
 const batchOutputSchema = z.object({
@@ -82,28 +89,30 @@ const batchOutputSchema = z.object({
   })).meta({ title: 'Tasks' } satisfies OutputSchemaMetaType)
 });
 
+const batchInput = z.object({
+  taskIds: z.array(z.string().trim().min(1)).min(1).max(20).meta({
+    title: 'Task IDs',
+    description: 'Existing task IDs only. Batch retrieval never submits a new generation.'
+  } satisfies InputSchemaMetaType)
+});
+
 const batchHandler = createToolHandler({
-  inputSchema: z.object({
-    taskIds: z.array(z.string().trim().min(1)).min(1).max(20).meta({
-      title: 'Task IDs',
-      description: 'Existing task IDs only. Batch retrieval never submits a new generation.'
-    } satisfies InputSchemaMetaType)
-  }),
+  inputSchema: batchInput,
   outputSchema: batchOutputSchema,
   secretSchema,
-  handler: async (input, ctx) => retrieveTasks(input.taskIds, ctx.secrets?.apiKey ?? '')
+  handler: async (input, ctx) => retrieveTasks(batchInput.parse(input).taskIds, ctx.secrets?.apiKey ?? '')
 });
 
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataNanoBanana',
-    version: '0.2.5',
+    version: '0.2.6',
     name: { en: 'Nano Banana by Ace Data Cloud', 'zh-CN': 'Nano Banana 图像 · Ace Data Cloud' },
     description: {
       en: 'Generate and edit Nano Banana (NanoBanana) images through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud 生成和编辑 Nano Banana（NanoBanana）图像并查询同一任务。'
     },
-    versionDescription: { en: 'Update bundled Zod to 4.6.6', 'zh-CN': '升级包内 Zod 至 4.6.6' },
+    versionDescription: { en: 'Honor image defaults in the FastGPT host', 'zh-CN': '兼容 FastGPT 宿主的图像默认值' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/NanoBananaFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/NanoBananaFastGPT#quick-start',
