@@ -4,27 +4,27 @@
 
 This independent plugin is maintained by **Ace Data Cloud** and uses your Ace application API token. It integrates Nano Banana; it is not an official Nano Banana or FastGPT plugin.
 
-Generate Nano Banana image and retrieve the result in a FastGPT workflow. [简体中文](README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen&utm_content=nanobananafastgpt_readme_pricing)
+Generate Nano Banana image and retrieve the result in a FastGPT workflow. [简体中文](../README_zh_CN.md) · [Current pricing](https://platform.acedata.cloud/models?utm_source=github)
 
 ## Quick start
 
 ### 1. Install
 
-[Official FastGPT plugin Marketplace](https://cloud.fastgpt.io/config/tool/marketplace) · [Current listing review](https://github.com/labring/fastgpt-community-plugins/pull/87). This candidate is not listed yet; the review link is not an install button.
+[FastGPT plugin Marketplace](https://cloud.fastgpt.io/config/tool/marketplace) · [Community listing review](https://github.com/labring/fastgpt-community-plugins/pull/87). The review link is not an install button.
 
-Use FastGPT 4.15 or later. This service is not listed in the official Marketplace yet. When approved, search for **Nano Banana by Ace Data Cloud** and verify the author is **Ace Data Cloud**.
+Use FastGPT 4.15 or later. Search the Marketplace for **Nano Banana by Ace Data Cloud** and verify the author is **Ace Data Cloud**. Use version 0.2.6 or later so the documented image defaults are applied. If the Marketplace still supplies an older version, an eligible administrator can install the published package below.
 
 For a current administrator installation, download the [published .pkg and checksum](https://github.com/AceDataCloud/NanoBananaFastGPT/releases/latest). A system administrator can upload it through plugin management. A **team administrator or owner** can also upload/confirm a .pkg in **Tools → Add plugin → Upload plugin** if the system administrator has enabled **team plugin uploads**. That switch also controls team Marketplace installation; an ordinary team member cannot install plugins. Team and system installations use separate credentials.
 
 This is the [current official team-installation mechanism](https://github.com/labring/FastGPT/blob/main/document/content/plugin/team-installation.mdx), read on 2026-10-19. Availability on a particular Cloud workspace depends on its plan, current version, enabled features and your role; do not create another account merely because an upload control is missing. Ask that workspace's administrator which existing role/setting applies. A local/team upload is private to that installation/team and does not establish public Marketplace listing.
 
-Third-party provider listing requires a separate cooperation application under the [maintainer's current guidance](https://github.com/labring/FastGPT/pull/8017#issuecomment-6257574098). Published GitHub packages are not an endorsement or official market admission.
+The community tool listing is separate from a native third-party provider listing, which requires a separate cooperation application under the [maintainer's guidance](https://github.com/labring/FastGPT/pull/8017#issuecomment-6257574098). A GitHub package is not an endorsement by FastGPT.
 
 ### 2. Get an API key
 
 New account? Register and sign in first. Open **General Application** in Applications. This token belongs to Ace Data Cloud, not your FastGPT login.
 
-Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen&utm_content=nanobananafastgpt_readme_api_key), open **General Application**, and confirm **Nano Banana** access, balance, and current price. Copy the key using icon **1** below; or select **2 Manage Keys → Create** for a separate FastGPT key. If **Allowed APIs** is enabled, include both /nano-banana/images and /nano-banana/tasks. In the FastGPT plugin configuration, paste only the key into **Ace Data Cloud API key**, without Bearer or quotes.
+Sign in to [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github), open **General Application**, and confirm **Nano Banana** access, balance, and current price. Copy the key using icon **1** below; or select **2 Manage Keys → Create** for a separate FastGPT key. If **Allowed APIs** is enabled, include both /nano-banana/images and /nano-banana/tasks. In the FastGPT plugin configuration, paste only the key into **Ace Data Cloud API key**, without Bearer or quotes.
 
 ![Actual Ace Data Cloud application screen with the key redacted](../assets/get-api-key-en.png)
 
@@ -63,7 +63,9 @@ For edits, **Edit Nano Banana image** accepts one authorized HTTPS reference ima
 
 For several existing tasks, **Retrieve Nano Banana tasks** accepts 1–20 Task IDs and queries them in one read-only call. Check each item’s status; a batch is complete only when all items succeed. This does not submit new generation.
 
-A batch stays pending if a requested task is missing or a returned task ID cannot be matched. Verify the existing IDs; do not submit generation again.
+A batch stays pending when the API omits an original task. Conflicting or duplicate task IDs produce a lookup error. A finished task with no image reports `missing_image`, while a valid result in the same batch remains available in `items`.
+
+In 0.2.7 and later, for **Edit Nano Banana image**, leave **Aspect Ratio** blank to use the reference image's ratio. Choose `auto` to let the service derive a preset from the instruction, or select an explicit ratio. Nano Banana and Nano Banana 2 Lite accept only `1K`, including their `:official` variants.
 
 ### 4. Copyable no-key example
 
@@ -93,7 +95,7 @@ Local secret files are ignored by Git. Do not publish them.
 | 429 | Wait and lower concurrency; never enable automatic paid generation retries. |
 | timeout / 5xx / failed | Inspect the original task and request history before resubmitting. Give support the task or trace ID, never your key. |
 
-The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen&utm_content=nanobananafastgpt_readme_pricing). [Privacy](../PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/NanoBananaFastGPT/issues).
+The plugin sends the selected inputs and token to api.acedata.cloud. Calls follow [current pricing](https://platform.acedata.cloud/models?utm_source=github). [Privacy](../PRIVACY.md) · [Source and support](https://github.com/AceDataCloud/NanoBananaFastGPT/issues).
 
 ## Screenshot scope
 

@@ -61,7 +61,9 @@ For edits, **Edit Nano Banana image** accepts one authorized HTTPS reference ima
 
 For several existing tasks, **Retrieve Nano Banana tasks** accepts 1–20 Task IDs and queries them in one read-only call. Check each item’s status; a batch is complete only when all items succeed. This does not submit new generation.
 
-A batch stays pending if a requested task is missing or a returned task ID cannot be matched. Verify the existing IDs; do not submit generation again.
+A batch stays pending when the API omits an original task. Conflicting or duplicate task IDs produce a lookup error. A finished task with no image reports `missing_image`, while a valid result in the same batch remains available in `items`.
+
+In 0.2.7 and later, for **Edit Nano Banana image**, leave **Aspect Ratio** blank to use the reference image's ratio. Choose `auto` to let the service derive a preset from the instruction, or select an explicit ratio. Nano Banana and Nano Banana 2 Lite accept only `1K`, including their `:official` variants.
 
 ### 4. Copyable no-key example
 

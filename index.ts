@@ -8,7 +8,6 @@ import {
 import z from 'zod';
 
 import { submitEdit, submitGeneration, retrieveTask, retrieveTasks } from './src/client.ts';
-import type { TaskResult } from './src/client.ts';
 
 const secretSchema = z.object({
   apiKey: z.string().min(1).meta({
@@ -24,7 +23,8 @@ const outputSchema = z.object({
   status: z.enum(['pending', 'succeeded', 'failed']).meta({ title: 'Task status' } satisfies OutputSchemaMetaType),
   success: z.boolean().meta({ title: 'Succeeded' } satisfies OutputSchemaMetaType),
   mediaUrls: z.array(z.string()).meta({ title: 'Media URLs' } satisfies OutputSchemaMetaType),
-  costCredits: z.number().nullable().meta({ title: 'Reported Credits' } satisfies OutputSchemaMetaType)
+  costCredits: z.number().nullable().meta({ title: 'Reported Credits' } satisfies OutputSchemaMetaType),
+  errorCode: z.literal('missing_image').optional().meta({ title: 'Result error' } satisfies OutputSchemaMetaType)
 });
 
 const generateInput = z.object({
@@ -48,7 +48,9 @@ const editInput = z.object({
   imageUrl: z.string().url().startsWith('https://').meta({ format: 'uri' }).meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
   model: z.string().trim().min(1).max(256).default('nano-banana-2-lite').meta({ title: 'Model' } satisfies InputSchemaMetaType),
   resolution: z.string().trim().min(1).max(256).default('1K').meta({ title: 'Resolution' } satisfies InputSchemaMetaType),
-  aspect_ratio: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Aspect Ratio' } satisfies InputSchemaMetaType),
+  aspect_ratio: z.string().trim().max(256).optional().meta({
+    title: 'Aspect Ratio', description: 'Leave blank to follow the reference image. Use auto for a prompt-based ratio.'
+  } satisfies InputSchemaMetaType),
   count: z.number().int().min(1).max(4).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
 });
 
@@ -79,14 +81,7 @@ const batchOutputSchema = z.object({
   success: z.boolean().meta({ title: 'All succeeded' } satisfies OutputSchemaMetaType),
   taskIds: z.array(z.string()).meta({ title: 'Requested task IDs' } satisfies OutputSchemaMetaType),
   mediaUrls: z.array(z.string()).meta({ title: 'Completed media URLs' } satisfies OutputSchemaMetaType),
-  items: z.array(z.object({
-    taskId: z.string(),
-    traceId: z.string(),
-    status: z.enum(['pending', 'succeeded', 'failed']),
-    success: z.boolean(),
-    mediaUrls: z.array(z.string()),
-    costCredits: z.number().nullable(),
-  })).meta({ title: 'Tasks' } satisfies OutputSchemaMetaType)
+  items: z.array(outputSchema).meta({ title: 'Tasks' } satisfies OutputSchemaMetaType)
 });
 
 const batchInput = z.object({
@@ -106,13 +101,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataNanoBanana',
-    version: '0.2.6',
+    version: '0.2.7',
     name: { en: 'Nano Banana by Ace Data Cloud', 'zh-CN': 'Nano Banana 图像 · Ace Data Cloud' },
     description: {
       en: 'Generate and edit Nano Banana (NanoBanana) images through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud 生成和编辑 Nano Banana（NanoBanana）图像并查询同一任务。'
     },
-    versionDescription: { en: 'Honor image defaults in the FastGPT host', 'zh-CN': '兼容 FastGPT 宿主的图像默认值' },
+    versionDescription: { en: 'Preserve editing ratios and verify final image results', 'zh-CN': '保留编辑比例选择并校验图像任务终态' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/NanoBananaFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/NanoBananaFastGPT#quick-start',

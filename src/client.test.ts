@@ -107,3 +107,34 @@ test('batch retrieval sends one read-only query and keeps per-task status', asyn
   expect(result.items.map((item) => item.status)).toEqual(['succeeded', 'pending']);
   expect(result.mediaUrls).toEqual([]);
 });
+
+test('unfinished records remain pending even if preview images and success flags appear', () => {
+  const result = normalizeTask({ id: 'original', created_at: 1,
+    response: { task_id: 'original', success: true, data: [{ image_url: 'https://cdn.example/preview.png' }] },
+  }, { lookup: true });
+  expect(result).toMatchObject({status: 'pending', success: false, mediaUrls: []});
+});
+
+test('a valid image survives alongside failed items, and unrelated URL types do not count', () => {
+  const result = normalizeTask({ id: 'original', finished_at: 2, response: {
+    task_id: 'original', success: true, data: [
+      { image_url: 'https://cdn.example/final.png' },
+      { success: false, image_url: 'https://cdn.example/failed.png' },
+      { audio_url: 'https://cdn.example/unrelated.mp3' },
+    ],
+  }}, { lookup: true });
+  expect(result).toMatchObject({status: 'succeeded', success: true, mediaUrls: ['https://cdn.example/final.png']});
+});
+
+test('lookup rejects a missing record and conflicting identities', async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(Response.json({}))
+    .mockResolvedValueOnce(Response.json({ id: 'wrong', finished_at: 2 }))
+    .mockResolvedValueOnce(Response.json({ id: 'original', finished_at: 2, response: { task_id: 'wrong' } }))
+    .mockResolvedValueOnce(Response.json({ id: 'original', finished_at: 2, trace_id: 'a', response: { trace_id: 'b' } }));
+  vi.stubGlobal('fetch',fetch);
+  await expect(retrieveTask('original','fixture-key')).rejects.toThrow('Task not found');
+  await expect(retrieveTask('original','fixture-key')).rejects.toThrow('original task');
+  await expect(retrieveTask('original','fixture-key')).rejects.toThrow('original task');
+  await expect(retrieveTask('original','fixture-key')).rejects.toThrow('original task trace');
+});

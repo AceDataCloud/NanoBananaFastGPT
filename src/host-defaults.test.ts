@@ -5,8 +5,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 const context = { secrets: { apiKey: 'fixture-key' } } as never;
 
-function mockAcceptedTask() {
-  const fetch = vi.fn().mockResolvedValue(Response.json({ task_id: 'fixture-task', status: 'pending' }));
+function mockAcceptedTask(taskId = 'fixture-task') {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ task_id: taskId, status: 'pending' }));
   vi.stubGlobal('fetch', fetch);
   return fetch;
 }
@@ -23,14 +23,14 @@ test('host generation applies the declared defaults once', async () => {
   });
 });
 
-test('host edit applies defaults and retains the reference image', async () => {
+test('host edit omits a missing ratio and retains the reference image', async () => {
   const fetch = mockAcceptedTask();
   await plugin.getToolHandler('editImage')!.handler({
     prompt: 'Make it blue', imageUrl: 'https://example.com/image.png'
   } as never, context);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
-    prompt: 'Make it blue', model: 'nano-banana-2-lite', resolution: '1K', aspect_ratio: '1:1',
+    prompt: 'Make it blue', model: 'nano-banana-2-lite', resolution: '1K',
     count: 1, image_urls: ['https://example.com/image.png'], action: 'edit', async: true
   });
 });
@@ -63,8 +63,35 @@ test.each([
 });
 
 test('host trims an existing task ID before retrieval', async () => {
-  const fetch = mockAcceptedTask();
+  const fetch = mockAcceptedTask('task-1');
   await plugin.getToolHandler('retrieveTask')!.handler({ taskId: '  task-1  ' } as never, context);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ action: 'retrieve', id: 'task-1' });
+});
+
+test.each([
+  ['edits with a blank ratio omit it', ' ', undefined],
+  ['explicit auto reaches the API', 'auto', 'auto'],
+  ['an existing explicit ratio stays unchanged', '1:1', '1:1'],
+])('%s', async (_label, aspect_ratio, expected) => {
+  const fetch = mockAcceptedTask();
+  await plugin.getToolHandler('editImage')!.handler({
+    prompt: 'Edit', imageUrl: 'https://example.com/image.png', aspect_ratio
+  } as never, context);
+  const body = JSON.parse(fetch.mock.calls[0][1].body);
+  expect(body.aspect_ratio).toBe(expected);
+  expect('aspect_ratio' in body).toBe(expected !== undefined);
+});
+
+const oneKOnly = ['nano-banana', 'nano-banana:official', 'nano-banana-2-lite', 'nano-banana-2-lite:official'];
+test.each(oneKOnly)('%s rejects upscaling parameters before HTTP', async (model) => {
+  const fetch = mockAcceptedTask();
+  await expect(plugin.getToolHandler('generate')!.handler({ prompt: 'Generate', model, resolution: '2K' } as never, context))
+    .rejects.toThrow('only supports 1K');
+  await expect(plugin.getToolHandler('editImage')!.handler({
+    prompt: 'Edit', imageUrl: 'https://example.com/image.png', model, resolution: '4K'
+  } as never, context)).rejects.toThrow('only supports 1K');
+  expect(fetch).not.toHaveBeenCalled();
+  await plugin.getToolHandler('generate')!.handler({ prompt: 'Generate', model, resolution: '1K' } as never, context);
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({model, resolution: '1K'});
 });
