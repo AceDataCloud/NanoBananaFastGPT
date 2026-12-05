@@ -55,6 +55,10 @@
 
 如果有请求的任务未返回，或返回的任务 ID 无法对应，批量结果会保持待完成。请核对已有任务 ID，不要重新提交生成。
 
+0.2.7 起，编辑时可留空 **Aspect Ratio**，使用参考图的比例策略。显式填 `auto` 时按提示词选择比例，也可填写具体比例。Nano Banana 和 Nano Banana 2 Lite（含 `:official`）只支持 `1K`。
+
+批查漏回某个原任务时仍为 pending。任务 ID 冲突或重复会报错。已完成却没有图像的任务显示 `missing_image`，同批其他图像仍可在 `items` 查看。
+
 ## 无密钥示例
 
 [examples/generate.json](examples/generate.json) 不含密钥。把真实密钥写入本地 .secrets.local.json，内容为 {"apiKey":"YOUR_OWN_KEY"}，然后运行：
