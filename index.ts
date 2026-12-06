@@ -101,13 +101,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataNanoBanana',
-    version: '0.2.8',
+    version: '0.2.9',
     name: { en: 'Nano Banana by Ace Data Cloud', 'zh-CN': 'Nano Banana 图像 · Ace Data Cloud' },
     description: {
       en: 'Generate and edit Nano Banana (NanoBanana) images through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud 生成和编辑 Nano Banana（NanoBanana）图像并查询同一任务。'
     },
-    versionDescription: { en: 'Preserve editing ratios and verify final image results', 'zh-CN': '保留编辑比例选择并校验图像任务终态' },
+    versionDescription: { en: 'Update the API key setup guide', 'zh-CN': '更新 API Key 配置说明' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/NanoBananaFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/NanoBananaFastGPT#quick-start',
