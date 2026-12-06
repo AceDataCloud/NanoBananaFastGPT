@@ -23,9 +23,7 @@
 
 创建专用 Token 时点 **Manage Keys → Create**，名称可填 `FastGPT Nano Banana`，按需设置有效期与 Allowed APIs，再创建并复制。允许上文的创建和任务查询接口。
 
-![Ace Console 创建专用凭据真实界面](assets/create-api-key-en.png)
-
-此图复用 [Suno Dify 源教程](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md) 的真实 Ace Console 截图（2026-10-08/09）。图中 `Dify tutorial` 是示例名称；请改用自己的 FastGPT 名称，图中没有真实密钥。
+此图复用 [Suno Dify 源教程](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md) 的真实 Ace Console 截图（2026-10-08/09）。请改用自己的 FastGPT 名称，图中没有真实密钥。
 
 3. 在 **Studio → Create Agent → Workflow** 新建工作流。从 **System Tools** 添加 **Nano Banana by Ace Data Cloud / Generate Nano Banana image** 和 **Retrieve Nano Banana task**，激活两个工具并选择已配置的 **System secret**。连接 **Process starts → Generate Nano Banana image → Retrieve Nano Banana task → Basic / Assigned Reply**。生成工具按下表填写，其余留空：
 
